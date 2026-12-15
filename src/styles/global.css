@@ -43,6 +43,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 a {
@@ -775,5 +776,134 @@ html[data-theme='dark'] .astro-code span {
   background: var(--bg-soft);
   border: 1px solid var(--border);
   color: var(--text-muted);
+}
+
+/* Mobile Responsive Optimization */
+@media (max-width: 640px) {
+  .container, .container-wide {
+    padding: 0 16px;
+  }
+  .header-inner {
+    height: auto;
+    min-height: 58px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .brand {
+    font-size: 0.96rem;
+  }
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.85rem;
+    padding-top: 4px;
+    border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+  .theme-btn {
+    padding: 4px 9px;
+    font-size: 0.8rem;
+  }
+  main {
+    padding: 28px 0 56px;
+  }
+  .hero {
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: 1.48rem;
+    line-height: 1.35;
+  }
+  .hero p {
+    font-size: 0.94rem;
+  }
+  .mine-board {
+    padding: 18px 16px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+  .mine-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mine-metrics {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .mine-metric {
+    text-align: left;
+  }
+  .mine-metric-val {
+    font-size: 1.15rem;
+  }
+  .mine-headline {
+    font-size: 0.98rem;
+  }
+  .mine-grid {
+    gap: 3px;
+  }
+  .gem-slot {
+    width: 34px;
+    height: 34px;
+  }
+  .gem-slot .gem-tip {
+    display: none;
+  }
+  .gem-legend {
+    gap: 6px;
+  }
+  .gem-legend-item {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+  }
+  .post-card {
+    padding: 18px 16px;
+    border-radius: 14px;
+  }
+  .post-meta {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    font-size: 0.8rem;
+  }
+  .post-title {
+    font-size: 1.12rem;
+  }
+  .post-desc {
+    font-size: 0.9rem;
+  }
+  .article-header h1 {
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+  .prose h2 {
+    font-size: 1.24rem;
+    margin: 34px 0 12px;
+  }
+  .prose h3 {
+    font-size: 1.06rem;
+  }
+  .prose pre {
+    padding: 14px;
+    font-size: 0.8rem;
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 0.84rem;
+  }
+  .post-nav {
+    grid-template-columns: 1fr;
+  }
+  .author-card {
+    padding: 18px 16px;
+  }
+  .footer-inner {
+    flex-direction: column;
+    gap: 6px;
+  }
 }
 
