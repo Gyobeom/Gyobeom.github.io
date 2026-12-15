@@ -651,8 +651,9 @@ html[data-theme='dark'] .astro-code span {
   align-items: center;
 }
 .gem-slot {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -664,6 +665,76 @@ html[data-theme='dark'] .astro-code span {
 .gem-slot:hover {
   transform: translateY(-3px) scale(1.08);
   text-decoration: none;
+  z-index: 10;
+}
+.gem-slot .gem-num {
+  position: absolute;
+  bottom: 1px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--text-subtle);
+  line-height: 1;
+}
+.gem-slot .gem-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.gem-slot:hover .gem-tip,
+.gem-slot:focus-visible .gem-tip {
+  opacity: 1;
+}
+.gem-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.gem-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.gem-legend-item:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.gem-legend-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.gem-legend-count {
+  font-weight: 800;
+  color: var(--text);
 }
 .gem-slot.empty {
   opacity: 0.35;

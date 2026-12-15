@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { pickGem, getMiningStats, buildRecentDays } from '../utils/mining';
+import { GEMS, pickGem, getMiningStats, buildRecentDays } from '../utils/mining';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -15,6 +15,13 @@ const stats = getMiningStats(posts.length);
 const recentDays = buildRecentDays(posts.map((p) => formatDate(p.data.date)), 28);
 const chronological = [...posts].reverse();
 const emptySlots = Math.max(0, 10 - chronological.length);
+
+const gemCounts = new Map<string, number>();
+for (const p of posts) {
+  const g = pickGem(p.data.tags);
+  gemCounts.set(g.id, (gemCounts.get(g.id) ?? 0) + 1);
+}
+const gemList = Object.values(GEMS);
 ---
 
 <BaseLayout title="이것저것 다해보는 개발자 · Gyobeom Lee">
@@ -62,7 +69,7 @@ const emptySlots = Math.max(0, 10 - chronological.length);
     <div class="mine-bottom">
       <div>
         <div class="mine-sub-title">
-          <span>채굴한 원석 보관함 (클릭해 이동)</span>
+          <span>채굴한 원석 보관함 (클릭해 글로 이동)</span>
           <span>{chronological.length} mined</span>
         </div>
         <div class="gem-vault">
@@ -72,13 +79,15 @@ const emptySlots = Math.max(0, 10 - chronological.length);
               <a
                 href={`/posts/${post.id}`}
                 class="gem-slot"
-                title={`#${idx + 1} ${post.data.title} (${formatDate(post.data.date)} · ${gem.label})`}
                 style={`border-color: ${gem.color}; box-shadow: 0 0 10px ${gem.glow};`}
+                aria-label={`#${idx + 1} ${post.data.title}`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={gem.color} />
                   <path d="M12 2L16 9L12 22L8 9L12 2Z" fill="#ffffff" opacity="0.28" />
                 </svg>
+                <span class="gem-num">{idx + 1}</span>
+                <span class="gem-tip">#{idx + 1} {post.data.title}</span>
               </a>
             );
           })}
@@ -107,6 +116,19 @@ const emptySlots = Math.max(0, 10 - chronological.length);
         </div>
       </div>
     </div>
+
+    <!-- 원석 도감 (클릭 시 해당 원석 글만 필터링) -->
+    <div class="gem-legend" id="gem-legend" aria-label="원석 종류별 도감">
+      {gemList.map((g) => (
+        <button type="button" class="gem-legend-item" data-gem={g.id}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={g.color} />
+          </svg>
+          <span>{g.label}</span>
+          <span class="gem-legend-count">{gemCounts.get(g.id) ?? 0}</span>
+        </button>
+      ))}
+    </div>
   </section>
 
   <section class="filter-bar" aria-label="글 검색 및 태그 필터">
@@ -134,6 +156,7 @@ const emptySlots = Math.max(0, 10 - chronological.length);
       return (
         <li
           class="post-card"
+          data-gem={gem.id}
           data-title={post.data.title.toLowerCase()}
           data-desc={(post.data.description || '').toLowerCase()}
           data-tags={post.data.tags.join(',').toLowerCase()}
@@ -143,7 +166,7 @@ const emptySlots = Math.max(0, 10 - chronological.length);
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={gem.color} />
               </svg>
-              #{mineNumber} · -{mineNumber * 10}m
+              #{mineNumber} · -{mineNumber * 10}m · {gem.label}
             </span>
             <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
             <span>·</span>
@@ -168,8 +191,10 @@ const emptySlots = Math.max(0, 10 - chronological.length);
   <script is:inline>
     const searchInput = document.getElementById('post-search');
     const chips = document.querySelectorAll('#tag-filters .filter-chip');
+    const gemButtons = document.querySelectorAll('#gem-legend .gem-legend-item');
     const cards = document.querySelectorAll('#post-list .post-card');
     let selectedTag = '';
+    let selectedGem = '';
 
     const applyFilter = () => {
       const q = (searchInput?.value || '').trim().toLowerCase();
@@ -177,9 +202,11 @@ const emptySlots = Math.max(0, 10 - chronological.length);
         const title = card.dataset.title || '';
         const desc = card.dataset.desc || '';
         const tags = (card.dataset.tags || '').split(',');
+        const gem = card.dataset.gem || '';
         const matchTag = !selectedTag || tags.includes(selectedTag.toLowerCase());
+        const matchGem = !selectedGem || gem === selectedGem;
         const matchQuery = !q || title.includes(q) || desc.includes(q) || tags.some((t) => t.includes(q));
-        card.style.display = matchTag && matchQuery ? '' : 'none';
+        card.style.display = matchTag && matchGem && matchQuery ? '' : 'none';
       });
     };
 
@@ -189,6 +216,20 @@ const emptySlots = Math.max(0, 10 - chronological.length);
         chips.forEach((c) => c.classList.remove('active'));
         chip.classList.add('active');
         selectedTag = chip.dataset.tag || '';
+        applyFilter();
+      });
+    });
+    gemButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.gem || '';
+        if (selectedGem === id) {
+          selectedGem = '';
+          btn.classList.remove('active');
+        } else {
+          gemButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedGem = id;
+        }
         applyFilter();
       });
     });

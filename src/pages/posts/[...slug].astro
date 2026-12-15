@@ -27,10 +27,13 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 500));
 ---
 
 <BaseLayout
-  title={`${post.data.title} · Gyobeom Lee`}
+  title={`${post.data.title} · 이것저것 다해보는 개발자`}
   description={post.data.description}
   wide={true}
   showProgress={true}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
+  tags={post.data.tags}
 >
   <div class="article-layout">
     <article class="article-main">

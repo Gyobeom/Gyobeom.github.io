@@ -6,6 +6,9 @@ interface Props {
   description?: string;
   wide?: boolean;
   showProgress?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  tags?: string[];
 }
 
 const {
@@ -13,7 +16,39 @@ const {
   description = '백엔드 시스템을 설계·운영하며 겪은 트러블슈팅과 아키텍처 의사결정을 정리하는 기술 블로그',
   wide = false,
   showProgress = false,
+  ogType = 'website',
+  publishedTime,
+  tags = [],
 } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://gyobeom.github.io').toString();
+const siteName = '이것저것 다해보는 개발자';
+
+const jsonLd =
+  ogType === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        url: canonicalURL,
+        datePublished: publishedTime,
+        author: {
+          '@type': 'Person',
+          name: '이교범 (Gyobeom Lee)',
+          url: 'https://github.com/Gyobeom',
+        },
+        keywords: tags.join(', '),
+        inLanguage: 'ko-KR',
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: siteName,
+        url: 'https://gyobeom.github.io/',
+        description,
+        inLanguage: 'ko-KR',
+      };
 ---
 
 <!doctype html>
@@ -23,9 +58,29 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalURL} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {tags.map((t) => <meta property="article:tag" content={t} />)}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
     <link
       rel="stylesheet"
       as="style"
