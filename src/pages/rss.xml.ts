@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: '이교범 기술 블로그',
     description: '분산 시스템, 백엔드 아키텍처, LLM 운영 자동화 기록',
-    site: context.site ?? 'https://kyobeom.pages.dev',
+    site: context.site ?? 'https://gyobeom.github.io',
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.date,

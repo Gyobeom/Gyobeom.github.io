@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // 예: GitHub Pages -> 'https://<username>.github.io'
 // 예: Cloudflare Pages -> 'https://<project>.pages.dev'
 export default defineConfig({
-  site: 'https://kyobeom.pages.dev',
+  site: 'https://gyobeom.github.io',
   integrations: [sitemap()],
   markdown: {
     shikiConfig: {
