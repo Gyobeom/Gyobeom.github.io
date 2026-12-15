@@ -537,3 +537,167 @@ html[data-theme='dark'] .astro-code span {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* Mining Growth Dashboard */
+.mine-board {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.mine-board::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #10b981, #a855f7, #f59e0b);
+  opacity: 0.85;
+}
+.mine-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.mine-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.mine-headline {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+.mine-metrics {
+  display: flex;
+  gap: 18px;
+}
+.mine-metric {
+  text-align: right;
+}
+.mine-metric-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+.mine-metric-lbl {
+  font-size: 0.76rem;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+.mine-bar-wrap {
+  margin-bottom: 18px;
+}
+.mine-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.mine-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.mine-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #10b981);
+  transition: width 0.4s ease;
+}
+.mine-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+@media (max-width: 720px) {
+  .mine-bottom { grid-template-columns: 1fr; }
+}
+.mine-sub-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.gem-vault {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.gem-slot {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.gem-slot:hover {
+  transform: translateY(-3px) scale(1.08);
+  text-decoration: none;
+}
+.gem-slot.empty {
+  opacity: 0.35;
+  border-style: dashed;
+  cursor: default;
+}
+.gem-slot.empty:hover { transform: none; }
+
+.mine-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 5px;
+}
+.mine-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+.mine-cell.mined {
+  background: #10b981;
+  border-color: #34d399;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+}
+.gem-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+

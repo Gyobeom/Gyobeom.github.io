@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pickGem } from '../../utils/mining';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -10,13 +11,15 @@ export async function getStaticPaths() {
     params: { slug: post.id },
     props: {
       post,
+      mineNumber: posts.length - idx,
       prevPost: posts[idx + 1] ?? null,
       nextPost: posts[idx - 1] ?? null,
     },
   }));
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, mineNumber, prevPost, nextPost } = Astro.props;
+const gem = pickGem(post.data.tags);
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const formatDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -33,6 +36,12 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 500));
     <article class="article-main">
       <header class="article-header">
         <div class="post-meta">
+          <span class="gem-inline" style={`border-color: ${gem.color};`}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={gem.color} />
+            </svg>
+            #{mineNumber} · -{mineNumber * 10}m · {gem.label}
+          </span>
           <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
           <span>·</span>
           <span>약 {readingMinutes}분 소요</span>
