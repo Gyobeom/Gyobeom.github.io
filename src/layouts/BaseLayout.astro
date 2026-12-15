@@ -4,11 +4,15 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  wide?: boolean;
+  showProgress?: boolean;
 }
 
 const {
   title,
-  description = '분산 시스템, 백엔드 아키텍처, LLM 운영 자동화 경험을 기록하는 개발 블로그',
+  description = '백엔드 시스템을 설계·운영하며 겪은 트러블슈팅과 아키텍처 의사결정을 정리하는 기술 블로그',
+  wide = false,
+  showProgress = false,
 } = Astro.props;
 ---
 
@@ -35,9 +39,14 @@ const {
     </script>
   </head>
   <body>
+    {showProgress && <div id="reading-progress" class="reading-progress" />}
+
     <header class="site-header">
-      <div class="container header-inner">
-        <a href="/" class="brand">이교범 · Backend Dev</a>
+      <div class={`${wide ? 'container-wide' : 'container'} header-inner`}>
+        <a href="/" class="brand">
+          <span class="brand-dot" aria-hidden="true" />
+          Gyobeom Lee
+        </a>
         <nav class="nav">
           <a href="/">글 목록</a>
           <a href="/tags">태그</a>
@@ -49,14 +58,14 @@ const {
     </header>
 
     <main>
-      <div class="container">
+      <div class={wide ? 'container-wide' : 'container'}>
         <slot />
       </div>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} 이교범 (Kyobeom Lee)</span>
+      <div class={`${wide ? 'container-wide' : 'container'} footer-inner`}>
+        <span>© {new Date().getFullYear()} 이교범 (Gyobeom Lee)</span>
         <span>
           <a href="https://github.com/Gyobeom" target="_blank" rel="noopener">GitHub</a>
           {' · '}
