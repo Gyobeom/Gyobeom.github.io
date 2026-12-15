@@ -1,0 +1,52 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={`${post.data.title} · 이교범 기술 블로그`} description={post.data.description}>
+  <article>
+    <header class="article-header">
+      <div class="post-meta">
+        <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
+      </div>
+      <h1>{post.data.title}</h1>
+      {post.data.tags.length > 0 && (
+        <div class="tag-list">
+          {post.data.tags.map((tag) => (
+            <a href={`/tags/${encodeURIComponent(tag)}`} class="tag">#{tag}</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {tocHeadings.length > 0 && (
+      <nav class="toc" aria-label="목차">
+        <div class="toc-title">목차</div>
+        <ul>
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

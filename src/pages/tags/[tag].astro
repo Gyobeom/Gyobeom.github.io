@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = new Set<string>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) tags.add(tag);
+  }
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={`#${tag} · 이교범 기술 블로그`}>
+  <section class="hero">
+    <h1>#{tag}</h1>
+    <p>{posts.length}개의 글</p>
+  </section>
+
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li class="post-card">
+        <div class="post-meta">
+          <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
+        </div>
+        <h2 class="post-title">
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+        </h2>
+        {post.data.description && <p class="post-desc">{post.data.description}</p>}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

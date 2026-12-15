@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="소개 · 이교범 기술 블로그">
+  <article class="prose">
+    <header class="article-header">
+      <h1>안녕하세요, 백엔드 개발자 이교범입니다.</h1>
+    </header>
+
+    <p>
+      필요한 문제를 먼저 찾아 끝까지 해결하는 백엔드 개발자입니다. 분산 수집 시스템의 아키텍처 전환과
+      DB 기반 마스터 재설계, 무중단 운영 자동화, 그리고 LLM·MCP 기반 운영 조회 에이전트까지
+      실무에서 마주친 문제와 검증 과정을 기록하고 있습니다.
+    </p>
+
+    <h2>주요 관심 분야</h2>
+    <ul>
+      <li><strong>분산 시스템 · 메시징</strong>: RabbitMQ, BullMQ, Transactional Outbox, Fencing Token, 멱등성</li>
+      <li><strong>DB · 동시성 제어</strong>: PostgreSQL, MariaDB, 트랜잭션, 교착 해결, 인덱스 튜닝</li>
+      <li><strong>운영 자동화 · 관측성</strong>: Azure SDK, PM2 Graceful Shutdown, Grafana Alloy · Loki</li>
+      <li><strong>AI · LLM 엔지니어링</strong>: MCP 서버, Function Calling 브리지, LLM 가드레일 설계</li>
+    </ul>
+
+    <h2>연락처</h2>
+    <ul>
+      <li>Email: <a href="mailto:ikiscc@gmail.com">ikiscc@gmail.com</a></li>
+    </ul>
+  </article>
+</BaseLayout>

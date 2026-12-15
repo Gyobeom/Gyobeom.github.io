@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const formatDate = (d: Date) =>
+  d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="이교범 기술 블로그 · Backend & Distributed Systems">
+  <section class="hero">
+    <h1>실무에서 부딪힌 문제를 기록합니다</h1>
+    <p>
+      분산 수집 시스템, RabbitMQ·DB 정합성, 무중단 운영, 그리고 LLM 에이전트 가드레일까지
+      직접 설계하고 검증한 백엔드 엔지니어링 기록입니다.
+    </p>
+  </section>
+
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li class="post-card">
+        <div class="post-meta">
+          <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
+        </div>
+        <h2 class="post-title">
+          <a href={`/posts/${post.id}`}>{post.data.title}</a>
+        </h2>
+        {post.data.description && <p class="post-desc">{post.data.description}</p>}
+        {post.data.tags.length > 0 && (
+          <div class="tag-list">
+            {post.data.tags.map((tag) => (
+              <a href={`/tags/${encodeURIComponent(tag)}`} class="tag">#{tag}</a>
+            ))}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
