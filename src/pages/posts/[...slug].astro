@@ -39,12 +39,6 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 500));
     <article class="article-main">
       <header class="article-header">
         <div class="post-meta">
-          <span class="gem-inline" style={`border-color: ${gem.color};`}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={gem.color} />
-            </svg>
-            #{mineNumber} · -{mineNumber * 10}m · {gem.label}
-          </span>
           <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
           <span>·</span>
           <span>약 {readingMinutes}분 소요</span>

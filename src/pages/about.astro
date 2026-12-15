@@ -1,8 +1,25 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { GEMS, pickGem, getMiningStats, buildRecentDays } from '../utils/mining';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+const stats = getMiningStats(posts.length);
+const recentDays = buildRecentDays(posts.map((p) => formatDate(p.data.date)), 28);
+const chronological = [...posts].reverse();
+const emptySlots = Math.max(0, 10 - chronological.length);
+const gemCounts = new Map<string, number>();
+for (const p of posts) {
+  const g = pickGem(p.data.tags);
+  gemCounts.set(g.id, (gemCounts.get(g.id) ?? 0) + 1);
+}
+const gemList = Object.values(GEMS);
 ---
 
-<BaseLayout title="소개 · 이교범 기술 블로그">
+<BaseLayout title="소개 · 이것저것 다해보는 개발자">
   <article class="prose">
     <header class="article-header">
       <h1>안녕하세요, 백엔드 개발자 이교범입니다.</h1>
@@ -27,5 +44,103 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li>GitHub: <a href="https://github.com/Gyobeom" target="_blank" rel="noopener">github.com/Gyobeom</a></li>
       <li>Email: <a href="mailto:ikiscc@gmail.com">ikiscc@gmail.com</a></li>
     </ul>
+
+    <h2>지식 채굴 기록</h2>
   </article>
+
+  <section class="mine-board" aria-label="지식 채굴 현황" style="margin-top: 16px;">
+    <div class="mine-top">
+      <div>
+        <div class="mine-rank-badge">⛏️ Lv.{stats.rank.level} · {stats.rank.title}</div>
+        <p class="mine-headline">글을 쓸 때마다 갱도가 깊어지고 원석이 쌓입니다</p>
+      </div>
+      <div class="mine-metrics">
+        <div class="mine-metric">
+          <div class="mine-metric-val">-{stats.depthMeters}m</div>
+          <div class="mine-metric-lbl">채굴 깊이</div>
+        </div>
+        <div class="mine-metric">
+          <div class="mine-metric-val">{stats.postCount}개</div>
+          <div class="mine-metric-lbl">채굴한 원석</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mine-bar-wrap">
+      <div class="mine-bar-meta">
+        <span>다음 등급 진행률 ({stats.progressPct}%)</span>
+        <span>
+          {stats.rank.nextPosts !== null
+            ? `다음 레벨까지 ${stats.remaining}편 남음`
+            : '최고 등급 달성!'}
+        </span>
+      </div>
+      <div class="mine-bar-track">
+        <div class="mine-bar-fill" style={`width: ${Math.max(8, stats.progressPct)}%`} />
+      </div>
+    </div>
+
+    <div class="mine-bottom">
+      <div>
+        <div class="mine-sub-title">
+          <span>채굴한 원석 보관함</span>
+          <span>{chronological.length} mined</span>
+        </div>
+        <div class="gem-vault">
+          {chronological.map((post, idx) => {
+            const gem = pickGem(post.data.tags);
+            return (
+              <a
+                href={`/posts/${post.id}`}
+                class="gem-slot"
+                style={`border-color: ${gem.color}; box-shadow: 0 0 10px ${gem.glow};`}
+                aria-label={`#${idx + 1} ${post.data.title}`}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={gem.color} />
+                  <path d="M12 2L16 9L12 22L8 9L12 2Z" fill="#ffffff" opacity="0.28" />
+                </svg>
+                <span class="gem-num">{idx + 1}</span>
+                <span class="gem-tip">#{idx + 1} {post.data.title}</span>
+              </a>
+            );
+          })}
+          {Array.from({ length: emptySlots }).map(() => (
+            <span class="gem-slot empty" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L19 9L12 21L5 9L12 3Z" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div class="mine-sub-title">
+          <span>최근 28일 채굴 로그</span>
+          <span>매일 1채굴 목표</span>
+        </div>
+        <div class="mine-grid">
+          {recentDays.map((day) => (
+            <div
+              class={`mine-cell ${day.count > 0 ? 'mined' : ''}`}
+              title={`${day.date} · ${day.count > 0 ? `${day.count}편 채굴` : '휴식'}`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="gem-legend" aria-label="원석 종류별 도감">
+      {gemList.map((g) => (
+        <span class="gem-legend-item" style="cursor:default;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L20 9L12 22L4 9L12 2Z" fill={g.color} />
+          </svg>
+          <span>{g.label}</span>
+          <span class="gem-legend-count">{gemCounts.get(g.id) ?? 0}</span>
+        </span>
+      ))}
+    </div>
+  </section>
 </BaseLayout>
