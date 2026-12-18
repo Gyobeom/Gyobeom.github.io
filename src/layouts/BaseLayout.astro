@@ -124,7 +124,10 @@ const jsonLd =
 
     <footer class="site-footer">
       <div class={`${wide ? 'container-wide' : 'container'} footer-inner`}>
-        <span>© {new Date().getFullYear()} 이교범 (Gyobeom Lee)</span>
+        <span>
+          © {new Date().getFullYear()} 이교범 (Gyobeom Lee)
+          <span id="site-total-views" style="display:none; margin-left: 8px;" />
+        </span>
         <span>
           <a href="https://github.com/Gyobeom" target="_blank" rel="noopener">GitHub</a>
           {' · '}
@@ -132,6 +135,23 @@ const jsonLd =
         </span>
       </div>
     </footer>
+
+    <script data-goatcounter="https://gyobeom.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script is:inline>
+      (async () => {
+        const el = document.getElementById('site-total-views');
+        if (!el) return;
+        try {
+          const res = await fetch('https://gyobeom.goatcounter.com/counter/TOTAL.json');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.count) {
+            el.textContent = `· 총 방문 ${data.count}`;
+            el.style.display = 'inline';
+          }
+        } catch {}
+      })();
+    </script>
 
     <script is:inline>
       const btn = document.getElementById('theme-toggle');

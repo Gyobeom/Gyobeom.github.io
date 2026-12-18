@@ -42,6 +42,7 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 500));
           <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
           <span>·</span>
           <span>약 {readingMinutes}분 소요</span>
+          <span id="post-views" style="display:none;" />
         </div>
         <h1>{post.data.title}</h1>
         {post.data.tags.length > 0 && (
@@ -219,5 +220,26 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 500));
         );
       });
     }
+
+    // 6. Per-post view count via GoatCounter JSON counter
+    (async () => {
+      const el = document.getElementById('post-views');
+      if (!el) return;
+      try {
+        const path = location.pathname.replace(/\/$/, '') || '/';
+        const tryPaths = [path, `${path}/`];
+        for (const p of tryPaths) {
+          const res = await fetch(`https://gyobeom.goatcounter.com/counter/${encodeURIComponent(p)}.json`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.count) {
+              el.textContent = `· 조회 ${data.count}`;
+              el.style.display = 'inline';
+              break;
+            }
+          }
+        }
+      } catch {}
+    })();
   </script>
 </BaseLayout>
